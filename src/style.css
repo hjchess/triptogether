@@ -3,7 +3,7 @@
 }
 :root {
   --ink: #173f38;
-  --muted: #62756e;
+  --muted: #566962;
   --bg: #f7f6ef;
   --card: #fffefa;
   --light: #e5ecdf;
@@ -15,16 +15,34 @@
     16px/1.5 system-ui,
     sans-serif;
 }
+[data-theme="coast"] {
+  --hue: 245;
+}
+[data-theme="desert"] {
+  --hue: 42;
+}
+[data-theme="city"] {
+  --hue: 335;
+}
+:is([data-theme="coast"], [data-theme="desert"], [data-theme="city"]) {
+  --ink: oklch(0.34 0.055 var(--hue));
+  --muted: oklch(0.5 0.035 var(--hue));
+  --bg: oklch(0.975 0.008 var(--hue));
+  --light: oklch(0.93 0.022 var(--hue));
+  --line: oklch(0.89 0.016 var(--hue));
+  --deep: oklch(0.4 0.085 var(--hue));
+}
 body {
   margin: 0;
 }
 main {
   width: min(100%, 790px);
-  padding: 18px clamp(14px, 4vw, 36px) 100px;
+  padding: 18px clamp(14px, 4vw, 36px) 60px;
   margin: auto;
 }
 button,
 select,
+textarea,
 input {
   font: inherit;
   color: inherit;
@@ -146,13 +164,13 @@ nav {
 }
 .intro {
   padding: 8px 22px 18px;
-  background: var(--deep) url(/trail.svg) no-repeat right -14px bottom -6px;
+  background: var(--deep) var(--scene) no-repeat right -14px bottom -6px;
   background-size: 36% auto;
   color: #fffefa;
 }
 .intro p,
 .intro small {
-  color: #d1e5d9;
+  color: color-mix(in oklab, white 82%, var(--deep));
   margin: 6px 0 0;
   font-size: 13px;
   max-width: 65%;
@@ -161,7 +179,7 @@ nav {
   max-width: 82%;
 }
 .intro button:not(.plain) {
-  color: #153d34;
+  color: var(--ink);
 }
 .intro .plain {
   font-weight: 500;
@@ -329,22 +347,15 @@ small[role] {
   color: #c8543e;
 }
 .refresh {
-  position: fixed;
-  bottom: calc(16px + env(safe-area-inset-bottom));
-  left: 16px;
-  font-size: 21px;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border-radius: 50%;
-  box-shadow: 0 3px 12px #0002;
+  font-size: 20px;
+  min-width: 43px;
 }
 output {
   position: fixed;
   bottom: 80px;
   left: 50%;
   transform: translateX(-50%);
-  background: #183d35;
+  background: var(--deep);
   color: white;
   border-radius: 18px;
   padding: 12px 20px;
@@ -404,6 +415,15 @@ b {
     --line: #345148;
     --light: #253f36;
     --deep: #246657;
+  }
+  :is([data-theme="coast"], [data-theme="desert"], [data-theme="city"]) {
+    --ink: oklch(0.95 0.015 var(--hue));
+    --muted: oklch(0.8 0.03 var(--hue));
+    --bg: oklch(0.22 0.025 var(--hue));
+    --card: oklch(0.28 0.03 var(--hue));
+    --line: oklch(0.41 0.04 var(--hue));
+    --light: oklch(0.34 0.04 var(--hue));
+    --deep: oklch(0.46 0.09 var(--hue));
   }
   .intro button:not(.plain) {
     color: white;

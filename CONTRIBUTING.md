@@ -11,7 +11,7 @@ python -m playwright install chromium
 python tests/mobile.py
 ```
 
-Set CHROME_BIN to use an existing Chromium binary. Set SHOT=1 only to regenerate README screenshots using the sample trip.
+Set CHROME_BIN to use an existing Chromium binary. After an interface change, run `python tests/shots.py` to regenerate the README images. Without a database URL the local server uses a SQLite file in `.data`.
 
 Please explain changes to sync behavior, money or permissions in the pull request. Include a regression test. For UI work, review a narrow phone and all language options. Only use fictional data in tests and screenshots.
 

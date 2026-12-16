@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 208"><circle cx="416" cy="78" r="52" fill="#f0b065"/>
+<g stroke="#1d3f63" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M8 128H593V202H8Z" fill="#8fb9d3" stroke="none"/><path d="M8 128H593" fill="none"/>
+<path d="M8 128Q60 84 128 90 190 96 214 128Z" fill="#7fa08c"/>
+<path d="m96 92 5-62h26l5 62Z" fill="#fff9e8"/><path d="M99 58h30M97 76h33" fill="none" stroke="#d9694f" stroke-width="8" stroke-linecap="butt"/>
+<path d="M98 30V14h32v16Z" fill="#f7d774"/><path d="m92 14 22-11 22 11Z" fill="#d9694f"/>
+<path d="m96 92 5-62h26l5 62Z" fill="none"/>
+<path d="M318 132h104l-18 24H338Z" fill="#d9694f"/><path d="M368 132V36" fill="none"/><path d="m374 44 46 76h-46Z" fill="#fff9e8"/><path d="m361 58-34 62h34Z" fill="#fff9e8"/>
+<path d="M8 180q60-22 150-12t190 22H8Z" fill="#f0dcb4" stroke="none"/><path d="M8 180q60-22 150-12t190 22" fill="none"/>
+<path d="M240 148q9-8 18 0t18 0M462 146q9-8 18 0t18 0M440 172q9-8 18 0t18 0M524 166q9-8 18 0t18 0M290 170q9-8 18 0t18 0M224 40q9-10 18 0 9-13 21-9M276 62q8-7 13 0 9-10 19-9" fill="none"/>
+</g></svg>

@@ -1,38 +1,28 @@
-# Hosting TripTogether
+# Deploy
 
-Use one origin at the root path. The browser and API must share that origin. Use HTTPS outside localhost. No hosted TripTogether instance is required.
+TripTogether is a static page plus one function, `api/trip.mjs`, backed by PostgreSQL. The deploy button in the [README](../README.md#deploy-it) sets up all of it on Vercel with a Neon database.
 
-## Docker Compose
+## Settings
 
-1. Copy `.env.example` to `.env` and set `CREATE_KEY` to a long random value, for example the output of `openssl rand -hex 32`. Keep it outside version control.
-2. Run `docker compose up -d --build`. On the host, visit http://localhost:3000. The port binds to loopback by default.
-3. Put a reverse proxy in front of the app. For example, point your domain at the machine and use this Caddy configuration, replacing the example host.
+| Variable | Purpose |
+| --- | --- |
+| `CREATE_KEY` | Passphrase required to create a shared trip. Use at least 16 characters. Changing it does not affect existing trips. |
+| `DATABASE_URL` or `POSTGRES_URL` | PostgreSQL connection. Database integrations set this for you. |
 
-```caddy
-travel.example.org {
-    reverse_proxy 127.0.0.1:3000
-}
-```
+The table is created on first use. If the app says **Database unavailable**, check that the database is connected to the project, then redeploy. The function log shows the reason.
 
-Keep the named volume mounted at `/data`. For an upgrade, back up data, pull the new source and repeat the build command. Avoid removing the volume.
+## Use Supabase instead
 
-## Node
+1. Import this repository into Vercel and set `CREATE_KEY`.
+2. Connect a Supabase project from the Storage tab, or set `DATABASE_URL` to the **Transaction pooler** string from Supabase.
+3. Redeploy.
 
-Install Node 24.8+ within the 24.x line. Run `npm ci && npm run build`. Export `CREATE_KEY` in the server environment. Run `npm start` or use `node --env-file=.env server/start.mjs` to load the file explicitly. The default port is 3000. SQLite uses `.data/trips.db` under the working directory unless you set `DATA_DIR`.
+Supabase pauses free projects after about a week with little activity, and you have to resume them by hand. Neon wakes up by itself, which suits a trip planned months ahead. That is why the button uses Neon.
 
-The organizer enters the server creation key once per new shared trip. Anyone who knows this key can create trips on your server. Changing it does not invalidate current trips. Without the key the server rejects new shared trips. Static hosting of `dist/` alone supports local mode only.
+## Update
 
-## PostgreSQL and Supabase
+The button creates a copy of this repository in your GitHub account. Pull the changes into that copy and Vercel redeploys it. Trips stay in the database.
 
-Set `DATABASE_URL` to a PostgreSQL URI for a dedicated database role able to create and own the `tt_trips` table. Use a private schema first in that role's search path, with no access for public API roles. The app creates the table and enables row-level security on initialization. The owning role must be able to access its own rows. For Supabase, use a server-side database connection or pooler URI. Keep the URI and database password off the client. TLS certificate verification is enabled by default. Set `PGSSL=disable` only for a trusted local database.
+## Back up
 
-For a serverless deployment on Vercel, import the repository, use the Vite build and `dist` output, select Node 24.x and provide both server variables. The same-origin function lives at `api/trip.mjs`. Use pooled PostgreSQL, never a temporary filesystem. Check a second device can join before relying on this option. The Node + SQLite configuration is the tested reference deployment.
-
-## Backups
-
-Export a trip as JSON from Settings. Importing creates a new local trip with its own ID, without access credentials. CSV exports expense details only. For a full SQLite backup, stop the service and copy the data directory to a protected location. Restore with the service stopped, preserving filesystem permissions. Use regular database backups for PostgreSQL. Full backups include authentication data.
-
-## After installing
-
-Open the app in a regular browser, create a test trip and join from a separate browser profile. Verify the password, an offline edit, reconnection and an export. Add to Home Screen from the browser menu. Open that installed copy online before you leave. If a new service worker is waiting, use the round refresh control after syncing, or close all open copies and reopen.
-
+**Settings → Export** saves a trip as JSON, which **Import** can read. It contains no access codes. Use your database provider's backups for everything else.

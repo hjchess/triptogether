@@ -1,11 +1,24 @@
 import postgres from "postgres";
 import { mkdirSync } from "node:fs";
+import { rootCertificates } from "node:tls";
+import supabase from "./supabase-ca.mjs";
 export async function storage() {
-  if (process.env.DATABASE_URL) {
-    const sql = postgres(process.env.DATABASE_URL, {
+  // Neon sets DATABASE_URL, the Supabase integration sets POSTGRES_URL.
+  const uri = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  if (uri) {
+    const url = new URL(uri);
+    // The driver would forward these to the server, which can reject them.
+    for (const k of ["sslmode", "channel_binding", "supa", "pgbouncer"])
+      url.searchParams.delete(k);
+    const sql = postgres(url.href, {
       max: 2,
+      connect_timeout: 8,
+      onnotice: () => {},
       prepare: false,
-      ssl: process.env.PGSSL === "disable" ? false : "verify-full",
+      ssl:
+        process.env.PGSSL === "disable"
+          ? false
+          : { ca: [...rootCertificates, ...supabase] },
     });
     await sql`create table if not exists tt_trips(id uuid primary key, version integer not null, data jsonb not null)`;
     await sql`alter table tt_trips enable row level security`;
