@@ -1,0 +1,411 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --ink: #173f38;
+  --muted: #62756e;
+  --bg: #f7f6ef;
+  --card: #fffefa;
+  --light: #e5ecdf;
+  --line: #dce2d9;
+  --deep: #164d42;
+  color: var(--ink);
+  background: var(--bg);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+body {
+  margin: 0;
+}
+main {
+  width: min(100%, 790px);
+  padding: 18px clamp(14px, 4vw, 36px) 100px;
+  margin: auto;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  background: var(--card);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  min-height: 43px;
+  padding: 9px 14px;
+  min-width: 0;
+  max-width: 100%;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button {
+  font-size: 14px;
+  font-weight: 610;
+  touch-action: manipulation;
+}
+button:hover {
+  border-color: var(--muted);
+}
+button:active {
+  transform: scale(0.98);
+}
+button.primary,
+.active,
+.check.done {
+  background: var(--deep);
+  color: white;
+  border-color: transparent;
+}
+button:disabled {
+  opacity: 0.5;
+}
+header select {
+  font-size: 14px;
+}
+.row,
+.brand,
+nav,
+.dates {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.row {
+  justify-content: space-between;
+}
+.plain,
+.brand {
+  background: none;
+  border: 0;
+  padding: 0 4px;
+}
+.brand {
+  font-size: 19px;
+  letter-spacing: -0.9px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font:
+    normal clamp(32px, 6vw, 46px)/1.13 Georgia,
+    serif;
+  letter-spacing: -1.3px;
+}
+h2 {
+  font-size: 18px;
+  letter-spacing: -0.35px;
+}
+small,
+p,
+footer {
+  color: var(--muted);
+}
+small {
+  display: block;
+  font-size: 13px;
+}
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+section,
+details,
+.card {
+  border-radius: 18px;
+}
+section {
+  background: var(--light);
+  padding: 22px;
+  margin: 18px 0;
+}
+.hero {
+  text-align: center;
+  padding: clamp(20px, 5vw, 48px);
+}
+.hero img {
+  width: 95%;
+  max-width: 500px;
+  margin: 0 auto 22px;
+}
+.hero p {
+  margin: 16px auto 26px;
+  max-width: 365px;
+}
+.hero .row,
+nav {
+  justify-content: center;
+}
+.hero button {
+  min-width: 105px;
+}
+.intro {
+  padding: 8px 22px 18px;
+  background: var(--deep) url(/trail.svg) no-repeat right -14px bottom -6px;
+  background-size: 36% auto;
+  color: #fffefa;
+}
+.intro p,
+.intro small {
+  color: #d1e5d9;
+  margin: 6px 0 0;
+  font-size: 13px;
+  max-width: 65%;
+}
+.intro h1 {
+  max-width: 82%;
+}
+.intro button:not(.plain) {
+  color: #153d34;
+}
+.intro .plain {
+  font-weight: 500;
+}
+.intro .row {
+  margin-bottom: 6px;
+}
+nav,
+.dates {
+  overflow: auto;
+  scrollbar-width: none;
+  position: relative;
+  padding: 4px 0;
+  gap: 4px;
+}
+nav {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+  justify-content: flex-start;
+}
+nav button {
+  flex: 1;
+  background: none;
+  border: 0;
+  padding: 8px;
+}
+.dates {
+  margin: 11px 0;
+}
+.dates button {
+  flex: none;
+  border-radius: 28px;
+  font-size: 13px;
+}
+.tools {
+  margin: 20px 0 14px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tools h2 {
+  margin-right: auto;
+}
+.card,
+details {
+  padding: 13px 16px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  width: 100%;
+  text-align: left;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+details {
+  padding: 11px 15px;
+  font-size: 14px;
+  background: var(--light);
+  border: 0;
+}
+details p {
+  padding: 12px;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.card small {
+  margin: 3px 0;
+}
+.card .plain {
+  font-size: 24px;
+  min-width: 32px;
+}
+.check {
+  padding: 0;
+  width: 26px;
+  height: 26px;
+  min-height: 0;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+}
+.strike {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+.summary p {
+  margin: 10px 0;
+}
+.summary hr {
+  border: 0;
+  border-top: 1px solid var(--muted);
+}
+.empty,
+footer {
+  text-align: center;
+  font-size: 14px;
+  padding: 30px 0;
+}
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+footer p {
+  margin-top: 18px;
+}
+dialog {
+  width: min(94vw, 480px);
+  border: 0;
+  color: inherit;
+  background: var(--card);
+  padding: 22px;
+  border-radius: 22px;
+  max-height: 90dvh;
+}
+dialog::backdrop {
+  background: #102d2866;
+}
+form,
+label,
+fieldset {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+label {
+  font-size: 13px;
+  font-weight: 600;
+  gap: 5px;
+}
+input,
+select {
+  font-size: 16px;
+  width: 100%;
+  font-weight: 400;
+}
+header select,
+input[type="checkbox"] {
+  width: auto;
+}
+input[type="checkbox"] {
+  accent-color: var(--deep);
+  min-height: 20px;
+  width: 19px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+fieldset {
+  padding: 0;
+  border: 0;
+}
+[hidden],
+output:empty {
+  display: none;
+}
+form label.row {
+  justify-content: flex-start;
+}
+form .split input[type="number"] {
+  width: 105px;
+}
+.danger,
+small[role] {
+  color: #c8543e;
+}
+.refresh {
+  position: fixed;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  left: 16px;
+  font-size: 21px;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 3px 12px #0002;
+}
+output {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #183d35;
+  color: white;
+  border-radius: 18px;
+  padding: 12px 20px;
+  width: max-content;
+  max-width: 90vw;
+  box-shadow: 0 6px 26px #0002;
+}
+code,
+h1,
+b {
+  overflow-wrap: anywhere;
+}
+.qr {
+  margin: auto;
+  max-width: 100%;
+}
+@media (max-width: 500px) {
+  nav button,
+  .tools button {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .intro {
+    padding: 6px 14px 14px;
+    background-size: 32%;
+  }
+  .intro p {
+    max-width: 100%;
+  }
+  .row {
+    gap: 6px;
+  }
+  .card {
+    padding: 10px;
+  }
+  .intro small {
+    max-width: 67%;
+  }
+  .tools h2 {
+    font-size: 16px;
+  }
+  input,
+  select {
+    padding: 8px;
+  }
+  .brand {
+    font-size: 17px;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --ink: #eaf4ed;
+    --bg: #101f1b;
+    --muted: #b5c6bc;
+    --card: #192e28;
+    --line: #345148;
+    --light: #253f36;
+    --deep: #246657;
+  }
+  .intro button:not(.plain) {
+    color: white;
+  }
+}
