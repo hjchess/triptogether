@@ -14,14 +14,41 @@
 
 ## 部署
 
-只需要一个人做一次，朋友打开链接就行。
+只需要一个人做一次，大约五分钟，朋友打开链接就行。Vercel 和 Neon 的免费方案足够一趟多人旅行使用。
+
+### 方法一：点按钮
+
+什么都不用装。
 
 [![一键部署](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fhjchess%2Ftriptogether&project-name=triptogether&repository-name=triptogether&env=CREATE_KEY&envDescription=Choose%20a%20long%20passphrase.%20You%20will%20enter%20it%20when%20creating%20a%20shared%20trip.&stores=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22neon%22%2C%22integrationSlug%22%3A%22neon%22%7D%5D)
 
-1. 点按钮，登录 Vercel。
+1. 登录 Vercel。
 2. 接受它提供的 Neon 数据库，选免费方案。
-3. `CREATE_KEY` 填一个自己编的长口令并存好。创建多人旅行时要用，朋友不需要。
+3. `CREATE_KEY` 填一个自己编的长口令并存好。
 4. 点 **Deploy**，完成后打开 Vercel 给你的网址。
+
+### 方法二：复制三行命令
+
+需要先装 [Git](https://git-scm.com/downloads) 和 [Node.js 24](https://nodejs.org)。Windows、macOS、Linux 命令都一样。
+
+```sh
+git clone https://github.com/hjchess/triptogether.git
+cd triptogether
+node scripts/deploy.mjs
+```
+
+浏览器会弹出来让你登录。之后脚本会自动建项目、建数据库、生成创建密钥并上线，最后显示：
+
+```text
+Done.
+
+  Your app       https://triptogether-example.vercel.app
+  Creation key   k7mfp-2xq9d-w4hts-r8vbn
+```
+
+打开这个网址，点「新建旅行」。每创建一趟多人旅行输入一次创建密钥，朋友不需要。
+
+中途断了就重新运行最后一行，它会接着做。以后要更新，先运行 `git pull`，再运行同一行。
 
 `vercel.app` 域名在中国大陆可能打不开。同行者在大陆的话，请在 Vercel 绑定自己的域名。想用 Supabase，见[部署说明](docs/deploy.md)。
 
@@ -29,7 +56,7 @@
 
 1. 把下面的内容复制给任意 AI 助手，把上半部分换成你们自己的信息。
 2. 在应用里点「导入」，粘贴 AI 的回答。
-3. 选择你的名字，输入 `CREATE_KEY` 并保存。记下它给你的恢复码。
+3. 选择你的名字，输入创建密钥并保存。记下它给你的恢复码。
 4. 打开「设置 → 成员」，把二维码发给朋友。朋友填写你预先写好的名字，就会直接认领那个身份。
 
 ```text

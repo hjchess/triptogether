@@ -18,22 +18,49 @@ It started on a road trip around New Zealand's South Island, when four friends k
 
 ## Deploy it
 
-One person does this once. Friends only open a link.
+One person does this once, in about five minutes. Friends only open a link. The free plans of Vercel and Neon are enough for a group trip.
+
+### Option 1: press a button
+
+Nothing to install.
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fhjchess%2Ftriptogether&project-name=triptogether&repository-name=triptogether&env=CREATE_KEY&envDescription=Choose%20a%20long%20passphrase.%20You%20will%20enter%20it%20when%20creating%20a%20shared%20trip.&stores=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22neon%22%2C%22integrationSlug%22%3A%22neon%22%7D%5D)
 
-1. Press the button and sign in to Vercel.
+1. Sign in to Vercel.
 2. Accept the Neon database it offers and choose the free plan.
-3. For `CREATE_KEY`, make up a long passphrase and save it. You need it to create a shared trip. Friends never do.
+3. For `CREATE_KEY`, make up a long passphrase and save it.
 4. Press **Deploy**, then open the address Vercel gives you.
 
-Prefer Supabase, or updating an existing copy? See [Deploy](docs/deploy.md).
+### Option 2: copy three lines
+
+You need [Git](https://git-scm.com/downloads) and [Node.js 24](https://nodejs.org). The commands are the same on Windows, macOS and Linux.
+
+```sh
+git clone https://github.com/hjchess/triptogether.git
+cd triptogether
+node scripts/deploy.mjs
+```
+
+A browser window opens so you can sign in. After that the script creates the project and the database, makes a creation key and publishes the app. It ends like this:
+
+```text
+Done.
+
+  Your app       https://triptogether-example.vercel.app
+  Creation key   k7mfp-2xq9d-w4hts-r8vbn
+```
+
+Open the address and choose **New trip**. Enter the creation key once per shared trip. Friends never need it.
+
+If something stops halfway, run the last line again. It continues where it left off. To update later, run `git pull` and then the same line.
+
+Using Supabase or your own domain? See [Deploy](docs/deploy.md).
 
 ## Plan your trip with a prompt
 
 1. Copy the prompt below into ChatGPT, Claude or any other assistant. Replace the top part with your own trip.
 2. In the app choose **Import** and paste the answer.
-3. Pick your name, enter your `CREATE_KEY` and save. Keep the recovery code it shows you.
+3. Pick your name, enter your creation key and save. Keep the recovery code it shows you.
 4. Go to **Settings → Member** and send the QR code. Friends who enter the name you planned for them take over that entry.
 
 ```text
