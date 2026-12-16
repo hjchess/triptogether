@@ -88,6 +88,7 @@ Refresh|刷新|Actualizar|Actualiser
 Check your entries|请检查填写内容|Revisa los datos|Vérifiez les données
 Access denied|无法访问，请检查凭证|Acceso denegado|Accès refusé
 Retry later|请稍后重试|Reintenta más tarde|Réessayez plus tard
+Database unavailable|数据库暂时连不上，请检查部署设置|Base de datos no disponible|Base de données indisponible
 Name taken|昵称已被使用|Nombre ocupado|Nom déjà pris
 Conflict. Export your copy before reloading server data.|数据冲突，重新载入云端前请先导出本机副本。|Conflicto. Exporta antes de recargar.|Conflit. Exportez avant de recharger.
 Use server copy|使用云端副本|Usar copia del servidor|Recharger la copie distante
@@ -106,7 +107,6 @@ Import|导入|Importar|Importer
 Remove from this device|从本机移除|Eliminar del dispositivo|Retirer de cet appareil
 Are you sure?|确定吗？|¿Confirmar?|Confirmer ?
 Add to Home Screen from the browser menu for quick access.|可从浏览器菜单添加到主屏幕。|Añade a inicio desde el menú del navegador.|Ajoutez à l’écran d’accueil depuis le menu du navigateur.
-No server required for local trips.|本地旅行无需服务器。|Los viajes locales no necesitan servidor.|Aucun serveur requis en mode local.
 Who|负责人|Responsable|Responsable
 Use a browser outside WeChat|请用系统浏览器打开|Abre fuera de WeChat|Ouvrez hors de WeChat
 No connection|无法连接|Sin conexión|Connexion impossible
@@ -117,6 +117,26 @@ Devices|设备|Dispositivos|Appareils
 Refresh failed|刷新失败|Error al actualizar|Échec de la mise à jour
 Not cached|未缓存|Sin guardar|Non disponible hors ligne
 View route|查看路线|Ver ruta|Voir le trajet
+Lisbon by tram|里斯本电车之旅|Lisboa en tranvía|Lisbonne en tram
+Pastéis & coffee|蛋挞配咖啡|Pastéis y café|Pastéis et café
+Tram 28 to Alfama|坐 28 路电车去阿尔法玛|Tranvía 28 a Alfama|Tram 28 vers Alfama
+Lunch by the river|河边午餐|Almuerzo junto al río|Déjeuner au bord du fleuve
+Sunset at the lookout|观景台看日落|Atardecer en el mirador|Coucher de soleil au belvédère
+Garden apartment|花园公寓|Apartamento con jardín|Appartement avec jardin
+Pack a travel adapter|带转换插头|Llevar un adaptador|Prendre un adaptateur
+Book airport transfer|预订接机|Reservar traslado al aeropuerto|Réserver le transfert aéroport
+Download offline maps|下载离线地图|Descargar mapas sin conexión|Télécharger les cartes hors ligne
+Tram day passes|电车日票|Billetes de tranvía|Forfaits tram
+Theme|主题|Tema|Thème
+Mountains|山野|Montaña|Montagne
+Coast|海岸|Costa|Littoral
+Desert|沙漠|Desierto|Désert
+City|城市|Ciudad|Ville
+entries|条安排|entradas|éléments
+Paste the trip from your AI, or choose a file|粘贴 AI 生成的行程，或选择文件|Pega el viaje de tu IA o elige un archivo|Collez le voyage de votre IA ou choisissez un fichier
+Choose file|选择文件|Elegir archivo|Choisir un fichier
+Next step|下一步|Continuar|Continuer
+This is not valid trip JSON|这不是有效的行程 JSON|El JSON del viaje no es válido|Ce JSON de voyage n’est pas valide
 Archive|归档|Archivar|Archiver
 Restore|取消归档|Restaurar|Restaurer`
   .split("\n")

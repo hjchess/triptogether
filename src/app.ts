@@ -1,7 +1,21 @@
 import "./style.css";
 import { Decimal } from "decimal.js";
 import { languages, language, locale, tr } from "./lang";
-import { days, ledger, precision, valid, type Trip, type Line } from "./model";
+import {
+  days,
+  ledger,
+  parseTrip,
+  precision,
+  suggest,
+  themes,
+  valid,
+  type Trip,
+  type Line,
+} from "./model.mjs";
+import mountains from "./scenes/mountains.svg";
+import coast from "./scenes/coast.svg";
+import desert from "./scenes/desert.svg";
+import city from "./scenes/city.svg";
 import { trips, persist, sync, uid, change, api, type Entry } from "./store";
 import QRCode from "qrcode";
 const el = <T extends HTMLElement = HTMLElement>(s: string) =>
@@ -9,6 +23,17 @@ const el = <T extends HTMLElement = HTMLElement>(s: string) =>
 const root = el("main"),
   dlg = el<HTMLDialogElement>("dialog");
 document.documentElement.lang = locale;
+const scenes = [mountains, coast, desert, city];
+function paint(theme?: string) {
+  const i = Math.max(0, themes.indexOf(theme!));
+  const page = document.documentElement;
+  page.dataset.theme = themes[i].toLowerCase();
+  page.style.setProperty("--scene", `url("${scenes[i]}")`);
+  el("meta[name=theme-color]").setAttribute(
+    "content",
+    getComputedStyle(page).getPropertyValue("--bg"),
+  );
+}
 const esc = (x: unknown) =>
   String(x ?? "")
     .replaceAll("&", "&amp;")
@@ -98,11 +123,12 @@ function header() {
   return `<header class="row"><button class="brand" data-a="home"><img src="/icon.svg" width="32" height="32">TripTogether</button><select aria-label="Language" id="language">${languages.map((l, i) => `<option ${i === language ? "selected" : ""} value="${i}">${l}</option>`).join("")}</select></header>`;
 }
 function home() {
+  paint();
   root.innerHTML =
     header() +
-    `<section class="hero"><img src="/trail.svg" alt=""><h1>${tr("One plan for the whole group.")}</h1><p>${tr("Plan your days, share costs and keep a copy offline.")}</p><div class="row">${btn("New trip", "new", "primary")}${btn("Join", "join")}</div></section>
- ${trips.length ? `<h2>${tr("My trips")}</h2>${trips.map((e, i) => `<button class="card row" data-a="open:${i}"><span>${esc(e.trip.title)}<small>${esc(e.trip.start)} · ${esc(e.trip.place)}</small></span>${e.archived ? tr("Archive") : "↗"}</button>`).join("")}` : ""}
- <footer>${btn("Explore sample", "sample")} ${btn("Import", "import")}<input hidden type="file" id="file" accept=".json"><p>${tr("No server required for local trips.")}</p></footer>`;
+    `<section class="hero"><img src="${esc(mountains)}" alt=""><h1>${tr("One plan for the whole group.")}</h1><p>${tr("Plan your days, share costs and keep a copy offline.")}</p><div class="row">${btn("New trip", "new", "primary")}${btn("Join", "join")}</div></section>
+ ${trips.length ? `<h2>${tr("My trips")}</h2>${trips.map((e, i) => `<button class="card row" data-a="open:${i}"><span>${esc(e.trip.title)}<small>${esc(e.trip.start)} · ${esc(e.trip.place)}</small></span>${e.archived ? tr("Archive") : "↗\uFE0E"}</button>`).join("")}` : ""}
+ <footer>${btn("Explore sample", "sample")} ${btn("Import", "import")}</footer>`;
 }
 async function enter(e: Entry) {
   const i = trips.findIndex((x) => x.trip.id === e.trip.id);
@@ -118,9 +144,14 @@ async function enter(e: Entry) {
   render();
   refresh();
 }
-async function receive(out: Entry & { recovery?: string }) {
+async function receive(out: Entry & { recovery?: string }, lines: Line[] = []) {
   const { recovery, ...entry } = out;
   await enter({ ...entry, queue: [] });
+  for (const l of lines) await change(current!, l);
+  if (lines.length) {
+    render();
+    refresh();
+  }
   if (recovery)
     form(
       "Recovery code",
@@ -133,18 +164,45 @@ const info = (t?: Trip) =>
   pair(
     field("Start", "start", t?.start || today(), "date"),
     field("End", "end", t?.end || today(), "date"),
+  ) +
+  select(
+    "Theme",
+    "theme",
+    themes.map((x) => [x, tr(x)]),
+    t?.theme || suggest(t?.place || ""),
   );
-function create() {
+// Follow the destination until the theme is picked by hand.
+function follow(chosen = false) {
+  const pick = el<HTMLSelectElement>("[name=theme]");
+  pick.onchange = () => {
+    chosen = true;
+    paint(pick.value);
+  };
+  el<HTMLInputElement>("[name=place]").oninput = (ev) => {
+    if (chosen) return;
+    pick.value = suggest((ev.target as HTMLInputElement).value);
+    paint(pick.value);
+  };
+  paint(pick.value);
+}
+function create(draft?: Trip) {
   form(
     "New trip",
-    info() +
-      pair(field("Your name", "name"), currency("Base currency", "USD")) +
-      tick("Shared trip", "shared") +
-      `<fieldset hidden disabled>${field("Server creation key", "key", "", "password")}${pass()}</fieldset>`,
+    (draft
+      ? `<p>${esc(draft.title)} · ${esc(draft.start)} → ${esc(draft.end)} · ${draft.lines.length} ${tr("entries")}</p>` +
+        select(
+          "Your name",
+          "who",
+          draft.people.map((p) => [p.id, p.name]),
+        )
+      : info() +
+        pair(field("Your name", "name"), currency("Base currency", "USD"))) +
+      tick("Shared trip", "shared", true) +
+      `<fieldset>${field("Server creation key", "key", "", "password")}${pass()}</fieldset>`,
     async (x) => {
-      days(x.start, x.end);
-      const who = uid(),
-        trip: Trip = {
+      if (!draft) days(x.start, x.end);
+      const who = x.who || uid(),
+        trip: Trip = draft || {
           id: uid(),
           title: x.title,
           place: x.place,
@@ -154,20 +212,36 @@ function create() {
           base: x.currency,
           lines: [],
           games: false,
+          theme: x.theme,
         };
-      if (x.shared)
+      if (x.shared) {
+        const empty = { ...trip, lines: [] };
+        let out = await api({
+          op: "create",
+          id: trip.id,
+          trip: { ...empty, people: trip.people.filter((p) => p.id === who) },
+          key: x.key,
+          pass: x.pass,
+        });
+        if (trip.people.length > 1)
+          out = {
+            ...(await api({
+              op: "settings",
+              id: trip.id,
+              trip: empty,
+              version: out.version,
+            })),
+            recovery: out.recovery,
+          };
         await receive(
-          await api({
-            op: "create",
-            id: trip.id,
-            trip,
-            key: x.key,
-            pass: x.pass,
-          }),
+          out,
+          trip.lines.map(({ version, author, ...l }) => l),
         );
-      else await enter({ trip, who, role: "local", queue: [] });
+      } else await enter({ trip, who, role: "local", queue: [] });
     },
   );
+  if (draft) paint(draft.theme || suggest(draft.place));
+  else follow();
   el("input[name=shared]").onchange = () => {
     const f = el<HTMLFieldSetElement>("fieldset");
     f.hidden = f.disabled = !f.disabled;
@@ -206,7 +280,8 @@ function sample() {
     queue: [],
     trip: {
       id: uid(),
-      title: "Lisbon by tram",
+      title: tr("Lisbon by tram"),
+      theme: "City",
       place: "Lisbon, Portugal",
       start,
       end,
@@ -221,7 +296,7 @@ function sample() {
           "Sunset at the lookout",
         ].map((title, i) => ({
           id: uid(),
-          title,
+          title: tr(title),
           time: ["08:30", "10:00", "13:15", "18:40"][i],
           date: start,
           kind: "activity" as const,
@@ -230,35 +305,46 @@ function sample() {
         })),
         {
           id: uid(),
-          title: "Garden apartment",
+          title: tr("Garden apartment"),
           date: start,
           end,
           kind: "stay",
           place: "Lisbon",
         },
-        {
+        ...[
+          "Pack a travel adapter",
+          "Book airport transfer",
+          "Download offline maps",
+        ].map((title, i) => ({
           id: uid(),
-          title: "Pack a travel adapter",
+          title: tr(title),
           date: start,
-          kind: "task",
-        },
-        {
+          kind: "task" as const,
+          owner: i ? people[i].id : "",
+          done: i === 2,
+        })),
+        ...[
+          ["Garden apartment", "264.00"],
+          ["Tram day passes", "20.40"],
+          ["Lunch by the river", "42.50"],
+        ].map(([title, amount], i) => ({
           id: uid(),
-          title: "Lunch",
+          title: tr(title),
           date: start,
-          kind: "cost",
-          payer: who,
+          kind: "cost" as const,
+          payer: people[i].id,
+          author: people[i].id,
           currency: "EUR",
-          amount: "42.50",
+          amount,
           rate: "1",
           weights: Object.fromEntries(people.map((p) => [p.id, "1"])),
-        },
+        })),
       ],
     },
   });
 }
 const map = (p: string) =>
-  `<a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p)}">${esc(p)} ↗</a>`;
+  `<a target="_blank" rel="noreferrer" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p)}">${esc(p)} ↗\uFE0E</a>`;
 const person = (id?: string) =>
   id?.startsWith("g:")
     ? id.slice(2)
@@ -289,7 +375,7 @@ function schedule(t: Trip) {
  ${t.place ? `<details id="weather"><summary>${tr("Weather")} · ${esc(t.place)}</summary><p>…</p></details>` : ""}
  ${stays.map((l) => `<details><summary>${tr(l.end === date ? "Check-out" : "Stay")} · ${esc(l.title)}</summary>${row(l)}</details>`).join("")}
  <div class="row tools"><h2>${fmt(date)}</h2>${write() ? btn("+ " + tr("Stay"), "add:stay") + btn("+ " + tr("Activity"), "add:activity", "primary") : ""}</div>
- ${lines.map(row).join("") || empty("No plans yet")}${points.length > 1 ? `<a rel="noreferrer" target="_blank" href="https://www.google.com/maps/dir/${points.join("/")}">${tr("View route")} ↗</a>` : ""}`;
+ ${lines.map(row).join("") || empty("No plans yet")}${points.length > 1 ? `<a rel="noreferrer" target="_blank" href="https://www.google.com/maps/dir/${points.join("/")}">${tr("View route")} ↗\uFE0E</a>` : ""}`;
 }
 const empty = (label = "All clear") => `<p class="empty">${tr(label)}</p>`;
 function book(t: Trip) {
@@ -325,6 +411,7 @@ function settings(e: Entry) {
 }
 function render() {
   if (!current) return home();
+  paint(current.trip.theme || suggest(current.trip.place));
   const e = current,
     t = e.trip,
     tasks = t.lines.filter((l) => l.kind === "task");
@@ -339,7 +426,7 @@ function render() {
           : "Synced");
   root.innerHTML =
     header() +
-    `<section class="intro"><div class="row">${btn("‹ " + tr("My trips"), "home", "plain")}${btn("Settings", "tab:3", "plain")}</div><h1>${esc(t.title)}</h1><p>${esc(t.start)} → ${esc(t.end)} · ${t.people.length} ${tr("People")}</p>
+    `<section class="intro"><div class="row">${btn("‹ " + tr("My trips"), "home", "plain")}<span><button class="plain refresh" aria-label="${tr("Refresh")}" data-a="refresh">↻</button>${btn("Settings", "tab:3", "plain")}</span></div><h1>${esc(t.title)}</h1><p>${fmt(t.start)} → ${fmt(t.end)} · ${t.people.length} ${tr("People")}</p>
  <small>${esc(tr(badge))} ${e.queue.length || ""} · ${tr(cached ? "Offline ready" : "Not cached")}</small>
  ${e.error ? btn("Use server copy", "reset") + btn("Export", "export") + btn("Recover", "recover") : ""}</section>
  <nav>${["Itinerary", "Checklist", "Expenses"].map((n, i) => btn(n, "tab:" + i, tab === i ? "active" : "")).join("")}${t.games ? btn("Games", "game") : ""}</nav>
@@ -354,8 +441,7 @@ function render() {
        : tab === 2
          ? book(t)
          : settings(e)
- }
- <button class="refresh" aria-label="${tr("Refresh")}" data-a="refresh">↻</button>`;
+ }`;
   const strip = document.querySelector(".dates"),
     active = strip?.querySelector<HTMLElement>(".active");
   if (strip && active)
@@ -550,9 +636,12 @@ async function exchange() {
     to = current!.trip.base;
   try {
     const result = await (
-      await fetch(`https://api.frankfurter.app/latest?from=${from}&to=${to}`, {
-        signal: AbortSignal.timeout(5000),
-      })
+      await fetch(
+        `https://api.frankfurter.dev/v1/latest?base=${from}&symbols=${to}`,
+        {
+          signal: AbortSignal.timeout(5000),
+        },
+      )
     ).json();
     if (!result.rates?.[to]) throw Error();
     if (c.value === from && !rate.value) rate.value = result.rates[to];
@@ -702,7 +791,31 @@ async function action(a: string) {
   if (cmd === "new") return create();
   if (cmd === "join") return join();
   if (cmd === "sample") return sample();
-  if (cmd === "import") return el("input#file").click();
+  if (cmd === "import") {
+    form(
+      "Import",
+      `<label>${tr("Paste the trip from your AI, or choose a file")}<textarea name="text" rows="9" required></textarea></label>${btn("Choose file", "file")}<input hidden type="file" id="file" accept=".json,.txt">`,
+      async (x) => {
+        let draft;
+        try {
+          draft = parseTrip(x.text);
+        } catch (err) {
+          throw /^(Unknown|Check|.*rate to)/.test((err as Error).message)
+            ? err
+            : Error("This is not valid trip JSON");
+        }
+        create(draft);
+      },
+      "Next step",
+    );
+    el<HTMLInputElement>("#file").onchange = async (ev) => {
+      const file = (ev.target as HTMLInputElement).files?.[0];
+      if (file)
+        el<HTMLTextAreaElement>("[name=text]").value = await file.text();
+    };
+    return;
+  }
+  if (cmd === "file") return el("#file").click();
   if (cmd === "open") return enter(trips[+id]);
   if (cmd === "copy") {
     await navigator.clipboard.writeText(el("code").textContent!);
@@ -768,12 +881,12 @@ async function action(a: string) {
     dlg.close();
     refresh();
   }
-  if (cmd === "config")
-    return form(
-      "Settings",
-      info(t) + tick("Games", "games", t.games),
-      async (x) => configure({ ...t, ...x, games: !!x.games }),
+  if (cmd === "config") {
+    form("Settings", info(t) + tick("Games", "games", t.games), async (x) =>
+      configure({ ...t, ...x, games: !!x.games }),
     );
+    return follow(!!t.theme);
+  }
   if (cmd === "person") {
     const p = t.people[+id];
     return form(
@@ -850,20 +963,6 @@ document.onchange = async (ev) => {
   if (target.id === "language") {
     localStorage.language = target.value;
     location.reload();
-  }
-  if (target.id === "file" && target.files?.length) {
-    try {
-      const t: Trip = JSON.parse(await target.files[0].text());
-      days(t.start, t.end);
-      precision(t.base);
-      t.lines.forEach((l) => valid(l, t));
-      if (![...t.lines, ...t.people].every((x) => /^[a-f0-9-]{36}$/.test(x.id)))
-        throw Error();
-      t.id = uid();
-      await enter({ trip: t, role: "local", who: t.people[0].id, queue: [] });
-    } catch {
-      toast("Check your entries");
-    }
   }
 };
 if (/MicroMessenger/i.test(navigator.userAgent))

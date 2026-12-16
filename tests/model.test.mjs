@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { shares, days, ledger, valid } from "../src/model.ts";
+import {
+  shares,
+  days,
+  ledger,
+  parseTrip,
+  suggest,
+  valid,
+} from "../src/model.mjs";
 test("currency rounding always conserves integer units", () => {
   for (const [base, units] of [
     ["JPY", 1],
@@ -57,4 +64,36 @@ test("dates cross years and impossible ranges fail", () => {
       {},
     ),
   );
+});
+
+test("imports the short trip format by name", () => {
+  const trip = {
+    title: "NZ",
+    place: "Queenstown",
+    start: "2027-01-02",
+    end: "2027-01-05",
+    currency: "AUD",
+    people: ["Ana", { name: "Bo", group: "Two" }],
+    lines: [
+      { kind: "activity", title: "Walk", date: "2027-01-02", time: "09:00" },
+      {
+        kind: "cost",
+        title: "Van",
+        payer: "bo",
+        amount: 90,
+        currency: "NZD",
+        rate: 0.9,
+        split: { Ana: 1, Bo: 2 },
+      },
+    ],
+  };
+  const t = parseTrip("Here:\n```json\n" + JSON.stringify(trip) + "\n```");
+  assert.equal(shares(t.lines[1], "AUD").units, 8100);
+  assert.equal(t.lines[1].payer, t.people[1].id);
+  assert.equal(suggest(t.place), "Mountains");
+  trip.lines[1].payer = "Cy";
+  assert.throws(() => parseTrip(JSON.stringify(trip)), /Unknown person: Cy/);
+  trip.lines[1].payer = "Bo";
+  delete trip.lines[1].rate;
+  assert.throws(() => parseTrip(JSON.stringify(trip)), /Van: rate to AUD/);
 });

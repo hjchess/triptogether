@@ -16,7 +16,7 @@ createServer(async (req, res) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; img-src 'self' data:; connect-src 'self' https://api.frankfurter.app https://api.open-meteo.com https://geocoding-api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'",
+      "default-src 'self'; img-src 'self' data:; connect-src 'self' https://api.frankfurter.dev https://api.open-meteo.com https://geocoding-api.open-meteo.com; frame-ancestors 'none'; base-uri 'none'",
     );
     const path = req.url.split("?")[0];
     if (path === "/api/trip") {
@@ -37,4 +37,6 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404).end();
   }
-}).listen(process.env.PORT || 3000);
+}).listen(process.env.PORT || 3000, () =>
+  console.log(`http://localhost:${process.env.PORT || 3000}`),
+);

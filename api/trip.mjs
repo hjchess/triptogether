@@ -7,7 +7,7 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 import { storage } from "../server/storage.mjs";
-import { valid, days } from "../src/model.ts";
+import { valid, days } from "../src/model.mjs";
 const token = () => randomBytes(32).toString("hex");
 const hash = (s) => createHash("sha256").update(s).digest("hex");
 const derive = async (pass, salt) =>
@@ -45,7 +45,11 @@ export default async function handler(req, res) {
         pass.length <= 256 &&
         JSON.stringify(b).length < 100000,
     );
-    const db = await (connect ??= storage());
+    const db = await (connect ??= storage()).catch((err) => {
+      connect = undefined;
+      console.error("Database unavailable:", err.message);
+      throw Object.assign(Error(), { status: 503 });
+    });
     const row = await db.read(id),
       now = Date.now();
     let d = row?.data,
@@ -118,6 +122,8 @@ export default async function handler(req, res) {
     } else check(d, 404);
     d.sessions = d.sessions.filter((s) => s.expires > now);
     d.codes ??= {};
+    // People who have a device. Names added in advance can still be claimed.
+    d.joined ??= [d.owner, ...Object.values(d.codes)];
     if (op === "join" || op === "recover") {
       d.attempts = d.attempts.filter((n) => now - n < 60000);
       check(d.attempts.length < 8, 429);
@@ -147,17 +153,19 @@ export default async function handler(req, res) {
         issue(restored, restored === d.owner ? "owner" : "member");
       } else {
         check(typeof name === "string" && name.trim() && name.length < 100);
-        const who = randomUUID();
-        if (role === "member") {
-          check(
-            !d.t.people.some(
-              (p) => p.name.toLowerCase() === name.trim().toLowerCase(),
-            ),
-            422,
+        const known =
+          role === "member" &&
+          d.t.people.find(
+            (p) => p.name.trim().toLowerCase() === name.trim().toLowerCase(),
           );
+        const who = known ? known.id : randomUUID();
+        if (role === "member") {
+          check(!d.joined.includes(who), 422);
+          d.joined.push(who);
           recovery = token();
           d.codes[hash(recovery)] = who;
-          d.t.people.push({ id: who, name: name.trim(), group: "" });
+          if (!known)
+            d.t.people.push({ id: who, name: name.trim(), group: "" });
         }
         issue(who, role);
       }
@@ -198,6 +206,7 @@ export default async function handler(req, res) {
       check(
         typeof x.title === "string" &&
           typeof x.place === "string" &&
+          (x.theme == null || typeof x.theme === "string") &&
           x.people.every(
             (p) => typeof p.group === "string" && typeof p.name === "string",
           ),
@@ -215,6 +224,7 @@ export default async function handler(req, res) {
         end: x.end,
         place: x.place,
         games: x.games,
+        theme: x.theme,
       });
       t.lines.forEach((l) => valid(l, t));
     } else if (op === "logout") {

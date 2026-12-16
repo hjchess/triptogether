@@ -1,98 +1,116 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="TripTogether — a self-hosted travel planner" width="100%">
+  <img src="docs/hero.png" alt="TripTogether: a shared itinerary and group expenses on two phones" width="100%">
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-164d42?style=flat-square" alt="MIT"></a>
-  <img src="https://img.shields.io/badge/Node.js-24.8+-164d42?style=flat-square" alt="Node 24.8+">
-  <img src="https://img.shields.io/badge/storage-SQLite%20%2F%20PostgreSQL-164d42?style=flat-square" alt="SQLite or PostgreSQL">
-  <img src="https://img.shields.io/badge/PWA-offline-164d42?style=flat-square" alt="Offline PWA">
-</p>
-
-<p align="center">
-  <a href="#quick-start">Quick start</a> · <a href="docs/deploy.md">Self-hosting</a> · <a href="docs/customize.md">Add a language</a> · <a href="README.zh-CN.md">简体中文</a>
+  <a href="#deploy-it">Deploy</a> · <a href="#plan-your-trip-with-a-prompt">Prompt</a> · <a href="#how-money-is-split">Money</a> · <a href="#themes">Themes</a> · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
 # TripTogether
 
-Plan a trip, share the itinerary and settle expenses with a group. Run it on your own server or keep a trip in one browser. No central account or hosted service is required.
+One place for a group's itinerary, checklist and shared costs. It works without signal, friends join by QR code, and the data sits in your own cloud database.
 
-## Why this exists
+It started on a road trip around New Zealand's South Island, when four friends kept asking the same three questions. Where are we sleeping tonight? Who booked the next stop? Who owes whom?
 
-On a Christmas road trip around New Zealand’s South Island, four friends needed to answer three questions every day. Where are we sleeping tonight? Who booked the next stop? Who owes whom when we get home? The answers had to be available on a phone even on a road with no signal.
-
-TripTogether takes that small travel app and makes the people, dates, destinations and currencies yours to choose.
-
-## Take a look
-
-| Start a trip | Plan the day | Split the bill |
+| Keep a checklist | Split a cost | Invite by QR code |
 | :---: | :---: | :---: |
-| ![Home](docs/welcome.png) | ![Itinerary](docs/plan.png) | ![Balances](docs/costs.png) |
+| ![Checklist](docs/checklist.png) | ![New expense](docs/expense.png) | ![Invitation](docs/invite.png) |
 
-Choose **Explore sample** for a fictional Lisbon trip. All sample edits stay in your browser.
+## Deploy it
 
-## What you get
+One person does this once. Friends only open a link.
 
-- **A daily itinerary.** Add timed stops, open directions and enter a stay once. Its card follows you through check-out.
-- **A shared checklist.** Assign a task to one person or leave it open to everyone. See bookings alongside tasks.
-- **A travel ledger.** Pick a payer and participants for each expense. Split equally, by shares or by amounts. Save the exchange rate with each entry and review transfers individually or by group.
-- **Offline access.** Install the app on a phone, reopen saved trips and queue changes to activities, stays, tasks and expenses.
-- **Invitations.** Share a member or read-only link by QR code. Set an optional password. Returning devices use a session for up to 90 days.
-- **Language choice.** English on first launch, with Simplified Chinese, Spanish and French available in the header. Each browser remembers its own choice.
-- **Optional games.** Pass one phone around for Odd one out, Secret location or Charades. Enable Games in trip settings.
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fhjchess%2Ftriptogether&project-name=triptogether&repository-name=triptogether&env=CREATE_KEY&envDescription=Choose%20a%20long%20passphrase.%20You%20will%20enter%20it%20when%20creating%20a%20shared%20trip.&stores=%5B%7B%22type%22%3A%22integration%22%2C%22protocol%22%3A%22storage%22%2C%22productSlug%22%3A%22neon%22%2C%22integrationSlug%22%3A%22neon%22%7D%5D)
 
-## Quick start
+1. Press the button and sign in to Vercel.
+2. Accept the Neon database it offers and choose the free plan.
+3. For `CREATE_KEY`, make up a long passphrase and save it. You need it to create a shared trip. Friends never do.
+4. Press **Deploy**, then open the address Vercel gives you.
 
-Use Node.js 24.8 or later in the 24.x line and npm.
+Prefer Supabase, or updating an existing copy? See [Deploy](docs/deploy.md).
 
-```sh
-git clone https://github.com/hjchess/triptogether.git
-cd triptogether
-npm ci
-npm run build
-npm start
+## Plan your trip with a prompt
+
+1. Copy the prompt below into ChatGPT, Claude or any other assistant. Replace the top part with your own trip.
+2. In the app choose **Import** and paste the answer.
+3. Pick your name, enter your `CREATE_KEY` and save. Keep the recovery code it shows you.
+4. Go to **Settings → Member** and send the QR code. Friends who enter the name you planned for them take over that entry.
+
+```text
+Plan our group trip and return it as JSON for TripTogether.
+
+WHO: Robin, Noor, Ellis, Kai. Robin and Noor are a couple and settle as one.
+WHERE: South Island, New Zealand. Start and finish in Queenstown.
+WHEN: 2 to 6 January 2027.
+LANGUAGE: Write titles in English. Keep place names searchable on a map.
+MONEY: Settle in AUD. We spend in NZD. Use 1 NZD = 0.90 AUD.
+ALREADY PAID: Robin paid a 300 NZD cabin deposit for Robin, Noor and Ellis.
+ITINERARY: Max 3 hours of driving a day. One hike, one free afternoon.
+BOOKED: Lakefront cabin in Queenstown, 2 to 4 January.
+
+Rules:
+- Ask me about anything missing before you write the JSON.
+- Do not invent bookings, costs or exchange rates.
+- Dates are YYYY-MM-DD and inside the trip. Times are 24-hour HH:MM.
+- "theme" is Mountains, Coast, Desert or City. Pick what suits the place.
+- "kind" is activity, stay, task or cost. A stay needs "end" (check-out).
+- "currency" at the top is what we settle in. A cost in another currency
+  needs "rate": how much 1 unit is worth in the settlement currency.
+- "split" lists who shares a cost. Use {"Robin": 2, "Kai": 1} for uneven
+  shares. Leave it out to split between everyone.
+- Use each name exactly as written in "people".
+- Return one JSON code block and nothing else, in this format:
+
+{
+  "title": "South Island loop",
+  "place": "Queenstown, New Zealand",
+  "theme": "Mountains",
+  "start": "2027-01-02",
+  "end": "2027-01-06",
+  "currency": "AUD",
+  "people": [
+    { "name": "Robin", "group": "Robin & Noor" },
+    { "name": "Noor", "group": "Robin & Noor" },
+    { "name": "Ellis" },
+    { "name": "Kai" }
+  ],
+  "lines": [
+    { "kind": "stay", "title": "Lakefront cabin", "date": "2027-01-02", "end": "2027-01-04", "place": "Queenstown" },
+    { "kind": "activity", "title": "Drive to Wanaka", "date": "2027-01-03", "time": "08:00", "place": "Wanaka" },
+    { "kind": "task", "title": "Book the campervan", "date": "2027-01-02", "owner": "Ellis" },
+    { "kind": "cost", "title": "Cabin deposit", "date": "2027-01-02", "payer": "Robin", "amount": 300, "currency": "NZD", "rate": 0.9, "split": ["Robin", "Noor", "Ellis"] }
+  ]
+}
 ```
 
-Open [localhost:3000](http://localhost:3000). Choose **New trip** for a local plan. To let the organizer create shared trips, start the server with a private creation key.
+You can also skip this and choose **New trip** to fill everything in by hand.
 
-```sh
-export CREATE_KEY="$(openssl rand -hex 32)"
-npm start
-```
+## How money is split
 
-Keep a copy of the key in your password manager. Use it only when creating a shared trip. Send friends an invitation from **Settings → Invite**. Save your personal recovery code before closing the dialog.
+- **Settlement currency.** Choose one per trip, such as AUD. Every balance is shown in it. It cannot be changed later.
+- **Other currencies.** Each expense keeps its own currency and rate. 300 NZD at 0.90 counts as 270 AUD. The app can fetch a current rate, or you can type the one your bank used.
+- **Who shares it.** Split equally, by shares, or by exact amounts, between only the people involved.
+- **Couples and families.** Give people the same group name, then tap **Groups** to settle as one.
+- **Settling up.** The app suggests who pays whom. Record a repayment and the balances update.
 
-For Docker Compose, HTTPS, PostgreSQL and backups, see [Deploy](docs/deploy.md).
+## Themes
 
-## How it works
+Colors and artwork follow the destination. The app suggests one of four themes as you type the place, and you can change it in **Settings**. Everyone on the trip sees the same one, in light or dark mode.
 
-| | Local trip | Shared trip |
-| --- | --- | --- |
-| Data | Browser IndexedDB | IndexedDB + your server |
-| Server storage | None | SQLite by default, optional PostgreSQL |
-| Joining | One browser profile | Invite link or QR, optional password |
-| Reconnect | Local changes stay local | Queued edits upload and peers refresh |
-| Backup | Export JSON | Server backup plus per-trip export |
+![Mountains, Coast, Desert and City themes](docs/themes.png)
 
-The service worker keeps the app shell on the device. Once **Offline ready** appears, try reopening in airplane mode before departure. Live weather, exchange quotes and map directions depend on third-party services. You can always enter a rate manually.
+## Language
 
-## Make it yours
+Switch between English, Simplified Chinese, Spanish and French at the top of the app. Each person picks their own. Names and plans stay in the language they were written in.
 
-Edit the trip name, dates, members and groups in Settings. Choose the settlement currency at creation. Use the language selector independently of the trip currency. The project ships without real trip records or service credentials.
+## Before you leave
 
-| Guide | Contents |
-| --- | --- |
-| [Deployment](docs/deploy.md) | Docker, Node, database options, HTTPS and restore |
-| [Customization](docs/customize.md) | Languages, themes, assets and currencies |
-| [Architecture](docs/architecture.md) | Sync, authorization, settlement and limitations |
-| [Security](SECURITY.md) | Trust model, external services and reporting |
-| [Contributing](CONTRIBUTING.md) | Local setup and test commands |
+Open the app on each phone, choose **Add to Home Screen**, and check that the trip says **Offline ready**. Changes made without signal upload when you reconnect.
 
-## Release scope
+Weather, exchange rates and map links need a connection.
 
-This early version targets small trusted groups. The weather panel uses the trip destination, dates use the device calendar and games use one phone. Multi-device game rooms, per-stop time zones, full translation coverage for system errors and automatic conflict merging are future work.
+## More
 
-## License
+[Deployment](docs/deploy.md) · [Customization](docs/customize.md) · [Architecture](docs/architecture.md) · [Security](SECURITY.md) · [Contributing](CONTRIBUTING.md)
 
-[MIT](LICENSE) · Contributions and translations welcome.
-
+This is an early version for small groups who trust each other. Licensed under [MIT](LICENSE).

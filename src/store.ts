@@ -1,5 +1,5 @@
 import { get, set } from "idb-keyval";
-import type { Trip, Line } from "./model.ts";
+import type { Trip, Line } from "./model.mjs";
 export type Entry = {
   trip: Trip;
   role: string;
@@ -38,6 +38,7 @@ export async function api(body: object) {
           409: "Conflict. Export your copy before reloading server data.",
           422: "Name taken",
           429: "Retry later",
+          503: "Database unavailable",
         } as Record<number, string>
       )[res.status] || "Check your entries",
     );
